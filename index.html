@@ -286,16 +286,6 @@
   .quiz-fb.ok { color: var(--success); }
   .quiz-fb.no { color: #f43f5e; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
-  /* kademeli giriş — kartlar tek tek yumuşakça belirir */
-  @keyframes tileIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-  #homeGrid .tile { animation: tileIn .5s var(--ease) both; }
-  #homeGrid .tile:nth-child(1){animation-delay:.03s} #homeGrid .tile:nth-child(2){animation-delay:.06s}
-  #homeGrid .tile:nth-child(3){animation-delay:.09s} #homeGrid .tile:nth-child(4){animation-delay:.12s}
-  #homeGrid .tile:nth-child(5){animation-delay:.15s} #homeGrid .tile:nth-child(6){animation-delay:.18s}
-  #homeGrid .tile:nth-child(7){animation-delay:.21s} #homeGrid .tile:nth-child(8){animation-delay:.24s}
-  #homeGrid .tile:nth-child(9){animation-delay:.27s} #homeGrid .tile:nth-child(10){animation-delay:.30s}
-  #homeGrid .tile:nth-child(11){animation-delay:.33s} #homeGrid .tile:nth-child(12){animation-delay:.36s}
-  #homeGrid .tile:nth-child(n+13){animation-delay:.39s}
   .tile {
     position: relative; background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 22px; cursor: pointer; box-shadow: var(--shadow), var(--glass-hi);
@@ -628,12 +618,84 @@
   .pk-warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; padding: 10px 13px; border-radius: 10px; font-size: 13px; margin-top: 10px; }
   [data-theme="dark"] .pk-warn { background: rgba(146,64,14,.18); border-color: rgba(180,120,20,.4); color: #fcd34d; }
 
+  /* ============================================================
+     AWWWARDS ETKİLEŞİM KATMANI — imleç ışığı, reveal, spotlight,
+     manyetik CTA, sayfa geçişi, sinematik hero + bento düzen
+     ============================================================ */
+
+  /* İmleci izleyen yumuşak ambiyans ışığı (dokunmatikte/az-hareket modunda kapalı) */
+  .mh-glow {
+    position: fixed; top: 0; left: 0; width: 480px; height: 480px; margin: -240px 0 0 -240px;
+    border-radius: 50%; pointer-events: none; z-index: 0; opacity: .55; will-change: transform;
+    background: radial-gradient(circle, rgba(124,58,237,.20), rgba(34,211,238,.08) 42%, transparent 68%);
+    mix-blend-mode: screen;
+  }
+  :root:not([data-theme="dark"]) .mh-glow { opacity: .4; mix-blend-mode: multiply;
+    background: radial-gradient(circle, rgba(124,58,237,.16), rgba(34,211,238,.06) 45%, transparent 66%); }
+
+  /* Scroll-reveal: elemanlar bulanık + kaymış başlar, görünürken oturur */
+  [data-reveal] { opacity: 0; transform: translateY(28px); filter: blur(7px);
+    transition: opacity .75s var(--ease), transform .75s var(--ease), filter .75s var(--ease);
+    transition-delay: var(--rd, 0s); }
+  [data-reveal].in { opacity: 1; transform: none; filter: none; }
+
+  /* Sayfa geçişi — her modül render'ında içerik yumuşakça belirir */
+  .mh-pagein { animation: mhPageIn .55s var(--ease) both; }
+  @keyframes mhPageIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* Kartlarda imleç spotlight'ı */
+  .tile::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    opacity: 0; transition: opacity .35s var(--ease);
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.12), transparent 60%);
+  }
+  .tile:hover::after { opacity: 1; }
+  :root:not([data-theme="dark"]) .tile::after {
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(124,58,237,.12), transparent 58%); }
+
+  /* Manyetik elemanlar yumuşak yaylanır */
+  [data-magnetic] { transition: transform .35s var(--ease); will-change: transform; }
+
+  /* ---- Sinematik hero ---- */
+  .hero { min-height: auto; }
+  .hero h2 { font-size: clamp(30px, 4.4vw, 52px); line-height: 1.05; }
+  .hero .hl {
+    background: linear-gradient(180deg, #ffffff, #d8ccff);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-actions button, .intro-btn { will-change: transform; }
+
+  /* ---- Öne çıkan modüller (bento) ---- */
+  .feat-strip {
+    display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 16px; margin-bottom: 24px;
+  }
+  .feat {
+    position: relative; overflow: hidden; cursor: pointer; color: #fff;
+    border-radius: 20px; padding: 24px; min-height: 168px; border: 1px solid rgba(255,255,255,.14);
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+    box-shadow: var(--shadow); transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+  }
+  .feat:hover { transform: translateY(-5px); box-shadow: 0 26px 60px rgba(0,0,0,.4); }
+  .feat::before { content: ''; position: absolute; inset: 0; z-index: 0; opacity: .9;
+    background: radial-gradient(420px 260px at 82% 8%, rgba(255,255,255,.22), transparent 62%); }
+  .feat > * { position: relative; z-index: 1; }
+  .feat .feat-ico { font-size: 34px; }
+  .feat h3 { font-family: var(--font-display); font-size: 21px; letter-spacing: -.02em; }
+  .feat p { font-size: 13px; line-height: 1.5; opacity: .92; max-width: 42ch; }
+  .feat .feat-go { margin-top: 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .04em;
+    display: inline-flex; align-items: center; gap: 6px; opacity: .95; }
+  .feat-a { background: linear-gradient(135deg, #6d28d9, #4338ca 55%, #0891b2); }
+  .feat-b { background: linear-gradient(135deg, #0e7490, #0891b2 60%, #6d28d9); }
+  .feat-c { background: linear-gradient(135deg, #be185d, #7c3aed 65%); }
+  @media (max-width: 780px) { .feat-strip { grid-template-columns: 1fr; } }
+
   /* ---------- Yazdırma / PDF ---------- */
   .print-header { display: none; }
   @media print {
     @page { margin: 14mm; }
     #bg3d, .sidebar, .topbar, .intro, .s-fixedbar, .song-player, .home-search,
-    .s-help, .k-hint, .menu-toggle, .btn-row, .s-toolbar, .install-note { display: none !important; }
+    .s-help, .k-hint, .menu-toggle, .btn-row, .s-toolbar, .install-note, .mh-glow { display: none !important; }
+    body::after { display: none !important; }
     body { background: #fff !important; color: #000 !important; }
     .app { display: block !important; }
     .main { padding: 0 !important; }
@@ -1421,29 +1483,48 @@ function buildNav() {
   document.getElementById('nav').innerHTML = html;
 }
 
+const FEATURED = [
+  { key: 'sim3d', cls: 'feat-a', ico: '🧊', title: '3D Mekanizma Atölyesi',
+    desc: 'Dişli, kayış, zincir ve daha fazlasını gerçek 3B ortamda döndür, yakınlaş, çalışırken izle.' },
+  { key: 'sema',  cls: 'feat-b', ico: '🧩', title: 'Güç Aktarım Şeması',
+    desc: 'Motordan çıkışa kutuları bağla; devir, yön ve dozaj tüm zincire otomatik yayılsın.' },
+  { key: 'sinav', cls: 'feat-c', ico: '🎯', title: 'Sınav Modu',
+    desc: 'Rastgele değerlerle gerçekçi sorular; adım adım çözümle kendini sına.' },
+];
+
 function renderHome() {
   document.getElementById('crumb').textContent = 'Ana Sayfa';
-  let tiles = '';
+  const featKeys = FEATURED.map(f => f.key);
+  let tiles = '', i = 0;
   for (const [key, c] of Object.entries(CALCS)) {
+    if (featKeys.includes(key)) continue;
     const search = (c.title + ' ' + c.desc + ' ' + c.cat).toLowerCase();
-    tiles += `<div class="tile" data-search="${search}" onclick="go('${key}')">
+    const rd = Math.min(i, 8) * 0.045; i++;
+    tiles += `<div class="tile" data-search="${search}" data-reveal style="--rd:${rd}s" onclick="go('${key}')">
       <span class="ico">${c.ico}</span>
       <h3>${c.title}</h3>
       <p>${c.desc}</p>
     </div>`;
   }
+  const feats = FEATURED.map((f, k) =>
+    `<div class="feat ${f.cls}" data-reveal style="--rd:${0.1 + k * 0.08}s" onclick="go('${f.key}')">
+      <span class="feat-ico">${f.ico}</span>
+      <h3>${f.title}</h3>
+      <p>${f.desc}</p>
+      <span class="feat-go">Aç <span aria-hidden="true">→</span></span>
+    </div>`).join('');
   const nCalc = Object.values(CALCS).filter(c => !c.custom).length;
   document.getElementById('content').innerHTML = `
-    <div class="hero">
+    <div class="hero" data-reveal>
       <span class="hero-eyebrow">⚙️ Türkçe · Çevrimdışı · Ücretsiz</span>
-      <h2>Makine Elemanlarını Öğren, Hesapla, 3D'de Gör 🛠️</h2>
+      <h2>Makine elemanlarını <span class="hl">öğren, hesapla</span>, 3D'de gör 🛠️</h2>
       <p>Öğrenciler ve teknik personel için tasarlandı: önce <b>Konu Özeti</b>'ni oku, değerleri girip hesapla,
          mekanizmayı <b>3D Atölye</b>'de çalışırken izle, sonra <b>Sınav Modu</b>'nda kendini dene.</p>
       <div class="hero-actions">
-        <button class="ha-solid" onclick="go('sema')">🧩 Güç Şeması</button>
-        <button class="ha-ghost" onclick="go('sim3d')">🧊 3D Atölye</button>
-        <button class="ha-ghost" onclick="go('sinav')">🎯 Sınav Modu</button>
-        <button class="ha-ghost" onclick="go('kumpas')">📏 Kumpas</button>
+        <button class="ha-solid" data-magnetic="0.28" onclick="go('sema')">🧩 Güç Şeması</button>
+        <button class="ha-ghost" data-magnetic="0.28" onclick="go('sim3d')">🧊 3D Atölye</button>
+        <button class="ha-ghost" data-magnetic="0.28" onclick="go('sinav')">🎯 Sınav Modu</button>
+        <button class="ha-ghost" data-magnetic="0.28" onclick="go('kumpas')">📏 Kumpas</button>
       </div>
       <div class="hero-stats">
         <span>🧮 ${nCalc} hesap modülü</span>
@@ -1452,13 +1533,14 @@ function renderHome() {
         <span>📲 Telefona kurulabilir</span>
       </div>
     </div>
-    <div class="home-search">
+    <div class="feat-strip">${feats}</div>
+    <div class="home-search" data-reveal>
       <span class="hs-ico">🔍</span>
       <input id="homeSearch" type="text" placeholder="Hesap ara… (örn. dişli, asansör, kumpas)" oninput="filterTiles(this.value)" />
     </div>
     <div class="grid" id="homeGrid">${tiles}</div>
     <div class="grid-empty" id="gridEmpty" style="display:none;">Aramana uygun hesap bulunamadı. 🤔</div>
-    <div style="margin-top:26px;">${songCardHTML()}</div>`;
+    <div style="margin-top:26px;" data-reveal>${songCardHTML()}</div>`;
 }
 
 function filterTiles(q) {
@@ -1601,6 +1683,7 @@ function go(key) {
     ph.textContent = t + ' · ' + new Date().toLocaleDateString('tr-TR');
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (typeof MHFX !== 'undefined') { MHFX.pageIn(); MHFX.refresh(); }
 }
 
 function toggleTheme() {
@@ -3028,9 +3111,76 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+/* =======================  MHFX — Awwwards-tarzı etkileşim katmanı  =======================
+   Tümü additive ve korumalı: dokunmatik / az-hareket modunda kapanır, native imleç bozulmaz. */
+const MHFX = (() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine   = window.matchMedia('(pointer: fine)').matches;
+  let io = null;
+
+  function revealScan() {
+    const els = document.querySelectorAll('[data-reveal]:not(.in)');
+    if (reduce || !('IntersectionObserver' in window)) { els.forEach(el => el.classList.add('in')); return; }
+    if (!io) {
+      io = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    }
+    els.forEach(el => io.observe(el));
+  }
+
+  function magneticScan() {
+    if (reduce || !fine) return;
+    document.querySelectorAll('[data-magnetic]:not([data-mag-on])').forEach(el => {
+      el.setAttribute('data-mag-on', '1');
+      const s = parseFloat(el.dataset.magnetic) || 0.3;
+      el.addEventListener('pointermove', ev => {
+        const r = el.getBoundingClientRect();
+        el.style.transform = `translate(${(ev.clientX - r.left - r.width / 2) * s}px, ${(ev.clientY - r.top - r.height / 2) * s}px)`;
+      });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    });
+  }
+
+  function spotScan() {
+    if (!fine) return;
+    document.querySelectorAll('.tile:not([data-spot])').forEach(el => {
+      el.setAttribute('data-spot', '1');
+      el.addEventListener('pointermove', ev => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+        el.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+      });
+    });
+  }
+
+  function cursorGlow() {
+    if (reduce || !fine) return;
+    const g = document.createElement('div'); g.className = 'mh-glow'; document.body.appendChild(g);
+    let tx = innerWidth / 2, ty = innerHeight / 2, cx = tx, cy = ty, raf = null;
+    const loop = () => {
+      cx += (tx - cx) * .12; cy += (ty - cy) * .12;
+      g.style.transform = `translate(${cx}px, ${cy}px)`;
+      raf = (Math.abs(tx - cx) > .5 || Math.abs(ty - cy) > .5) ? requestAnimationFrame(loop) : null;
+    };
+    addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; if (!raf) raf = requestAnimationFrame(loop); }, { passive: true });
+  }
+
+  function pageIn() {
+    const c = document.getElementById('content');
+    if (!c || reduce) return;
+    c.classList.remove('mh-pagein'); void c.offsetWidth; c.classList.add('mh-pagein');
+  }
+
+  function refresh() { revealScan(); magneticScan(); spotScan(); }
+  function init() { cursorGlow(); refresh(); }
+  return { init, refresh, pageIn };
+})();
+
 /* başlat */
 buildNav();
 renderHome();
+MHFX.init();
 </script>
 
 <!-- =======================  3D MOTOR (Three.js)  ======================= -->
