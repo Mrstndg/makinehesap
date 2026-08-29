@@ -1,10 +1,15 @@
 /* MakineHesap — Servis Çalışanı (çevrimdışı destek) */
-const CACHE = 'makinehesap-v36';
+const CACHE = 'makinehesap-v37';
 const ASSETS = [
   'index.html',
   'manifest.json',
   'icon-192.png',
   'icon-512.png',
+  // Kendi sunucumuzdan premium fontlar (offline-first, CDN yok)
+  'fonts/sora-latin.woff2',
+  'fonts/sora-latin-ext.woff2',
+  'fonts/plusjakartasans-latin.woff2',
+  'fonts/plusjakartasans-latin-ext.woff2',
   // 3D motor (Three.js) — artık sitenin içinden sunuluyor (CDN engellerinden etkilenmez)
   'vendor/three.module.min.js',
   'vendor/addons/controls/OrbitControls.js',
