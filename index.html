@@ -380,6 +380,18 @@
     font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "ss01" 1;
   }
   .result-row .r-val { font-family: var(--font-display); }
+
+  /* ---- Sonuç görselleştirmesi (dataviz mini-bar) ---- */
+  .viz { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--border); }
+  .viz-title { font-size: 11.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 13px; display: flex; align-items: center; gap: 7px; }
+  .viz-row { display: grid; grid-template-columns: minmax(78px, 33%) 1fr auto; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .viz-lbl { font-size: 12.5px; color: var(--text-soft); font-weight: 600; line-height: 1.25; }
+  .viz-track { position: relative; height: 15px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+  .viz-fill { position: absolute; top: 0; left: 0; bottom: 0; border-radius: 6px; background: var(--primary); opacity: .42; min-width: 3px; transform-origin: left; animation: vizGrow .6s var(--ease) both; }
+  .viz-fill.hi { opacity: 1; box-shadow: 0 2px 8px rgba(124,58,237,.35); }
+  @keyframes vizGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .viz-val { font-family: var(--font-display); font-size: 13.5px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .viz-val span { font-size: 11px; color: var(--muted); font-weight: 600; margin-left: 2px; }
   .result-row.highlight .r-val { color: var(--success); }
 
   .formula-box {
@@ -729,6 +741,23 @@ const fmt = (x, d = 2) => {
   return Number(x).toLocaleString('tr-TR', { maximumFractionDigits: d, minimumFractionDigits: 0 });
 };
 
+/* ---- Sonuç görselleştirmesi (dataviz: tek-hue magnitude bar) ----
+   Karşılaştırılabilir (aynı birim + ölçek) büyüklükler için yatay çubuk.
+   Vurgulu bar tam renk, diğerleri soluk; her barda doğrudan değer (ikincil kodlama). */
+function vizBars(title, items, unit, d = 2) {
+  const max = Math.max(...items.map(it => Math.abs(it.value))) || 1;
+  const rows = items.map(it => {
+    const pct = Math.max(2, Math.abs(it.value) / max * 100);
+    const val = fmt(it.value, d);
+    return `<div class="viz-row">
+      <div class="viz-lbl">${it.label}</div>
+      <div class="viz-track" title="${it.label}: ${val} ${unit}"><div class="viz-fill ${it.hi ? 'hi' : ''}" style="width:${pct}%"></div></div>
+      <div class="viz-val">${val}<span>${unit}</span></div>
+    </div>`;
+  }).join('');
+  return `<div class="viz"><div class="viz-title">📊 ${title}</div>${rows}</div>`;
+}
+
 /* ---- Hesaplayıcı tanımları ---- */
 const CALCS = {
 
@@ -773,6 +802,10 @@ const CALCS = {
           { label: 'Kayış hızı',               sub: 'V = π·dm₁·n₁/(1000·60)', val: fmt(V), unit: 'm/s', hi: true },
           { label: 'Kayış uzunluğu',           sub: 'Lm', val: fmt(Lm), unit: 'mm', hi: true },
         ],
+        chart: vizBars('Devir karşılaştırması', [
+          { label: 'Döndüren (n₁)', value: v.n1 },
+          { label: 'Döndürülen (n₂)', value: n2, hi: true },
+        ], 'd/dak', 0),
         formula: [
           'n₂ = n₁ · dm₁ / dm₂',
           'V  = π · dm₁ · n₁ / (1000 · 60)   [m/s]',
@@ -822,6 +855,11 @@ const CALCS = {
       }
       return {
         rows,
+        chart: vizBars('Çap karşılaştırması', [
+          { label: 'Taksimat (d₀)', value: d01 },
+          { label: 'Diş üstü (da)', value: da1, hi: true },
+          { label: 'Diş dibi (df)', value: df1 },
+        ], 'mm'),
         formula: [
           'd₀ = m · z              (taksimat dairesi çapı)',
           'da = d₀ + 2·m           (diş üstü çapı)',
@@ -1510,6 +1548,7 @@ function calc(key) {
         <div class="r-val">${r.val}<span>${r.unit}</span></div>
       </div>`;
     }
+    if (out.chart) html += out.chart;
     if (out.formula) {
       html += `<div class="formula-box"><div class="ftitle">Kullanılan Formüller</div>${out.formula.join('<br>')}</div>`;
     }
